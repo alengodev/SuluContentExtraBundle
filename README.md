@@ -213,6 +213,28 @@ Smart content items can pick single additional data fields through the `properti
 The item then carries the value as `item.theme`. Each item gets exactly the fields its own `properties` request,
 also when the same page or article appears in several smart contents with different mappings.
 
+## Caching / HTTP cache invalidation
+
+The bundle does **not** ship any HTTP cache invalidation of its own, and it does not need to. The Additional Data
+tab persists through Sulu's regular content flow — saving or publishing it is the same request against the same
+page / article / snippet as any other tab. Sulu's own invalidation subscribers
+(`PageCacheInvalidationSubscriber`, `ArticleCacheInvalidationSubscriber`, `SnippetCacheInvalidationSubscriber`)
+listen to the publish workflow transition and call `invalidateTag(<uuid>)`, so changed additional data is
+cleared from the HTTP cache together with the rest of the content. This requires an active cache proxy with tag
+support (`sulu_http_cache` / FOS HttpCache or Varnish with xkey).
+
+Two things follow from relying on that mechanism:
+
+- **Invalidation happens on publish, not on "save as draft".** A draft-only save fires no workflow transition,
+  so the live cache is left untouched — which is correct, because the draft is not rendered live. The frontend
+  reflects changed additional data once the resource is published.
+- **Referencing pages invalidate through reference cache tags.** A snippet embedded in a page, or an item shown
+  in a smart content list, tags the rendering page's response with its UUID via the reference store; publishing
+  the referenced resource then invalidates those pages too. This works as long as the resource is registered as
+  a reference while rendering (standard snippet embedding and smart content do this). If you output additional
+  data through a fully custom fragment that bypasses the reference store, register the reference yourself so the
+  target page is invalidated.
+
 ## Provided Models
 
 | Class | Purpose |
