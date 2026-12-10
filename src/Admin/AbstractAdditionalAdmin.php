@@ -95,7 +95,7 @@ abstract class AbstractAdditionalAdmin extends Admin
                 : null;
 
             // Save dropdown: requires edit. Without live it keeps "save as draft" and
-            // "request for publish" but drops "save and publish" and "publish".
+            // "request for publish" but drops the entries that publish.
             if ('sulu_admin.save' === $label) {
                 if (!$hasEdit) {
                     continue;
@@ -119,8 +119,15 @@ abstract class AbstractAdditionalAdmin extends Admin
     }
 
     /**
-     * Rebuild the save dropdown without its publishing entries ("save and publish" / "publish"),
-     * mirroring {@see ContentViewBuilderFactory::withoutPublishingEntries()}.
+     * Rebuild the save dropdown without the entries that publish, mirroring
+     * {@see ContentViewBuilderFactory::withoutPublishingEntries()}: every `sulu_admin.publish` entry
+     * ("publish", and on Sulu 3.1 "bypass review and publish") and every save with the `publish`
+     * action ("save and publish" up to Sulu 3.1 d5df2d0, and of the 3.0.x fallback).
+     *
+     * Since Sulu 3.1 d5df2d0 the core names its entries by key (`save_draft`, `request_for_publish`,
+     * `publish`, `bypass_review_publish`); the keys are kept for whoever changes the toolbar later
+     * and dropped by the core serializer. A list stays a list: older serializers would send a list
+     * with gaps as an object, which the admin cannot map over.
      */
     private static function withoutPublishingEntries(DropdownToolbarAction $saveAction): DropdownToolbarAction
     {
@@ -128,21 +135,23 @@ abstract class AbstractAdditionalAdmin extends Admin
         $label = $options['label'] ?? null;
         $icon = $options['icon'] ?? null;
 
-        /** @var list<ToolbarAction> $entries */
+        /** @var array<int|string, ToolbarAction> $entries */
         $entries = $options['toolbarActions'] ?? [];
+
+        $permittedEntries = \array_filter($entries, static function (ToolbarAction $entry): bool {
+            if ('sulu_admin.publish' === $entry->getType()) {
+                return false;
+            }
+
+            $entryOptions = $entry->getOptions()['options'] ?? null;
+
+            return !\is_array($entryOptions) || 'publish' !== ($entryOptions['action'] ?? null);
+        });
 
         return new DropdownToolbarAction(
             \is_string($label) ? $label : 'sulu_admin.save',
             \is_string($icon) ? $icon : 'su-save',
-            \array_values(\array_filter($entries, static function (ToolbarAction $entry): bool {
-                if ('sulu_admin.publish' === $entry->getType()) {
-                    return false;
-                }
-
-                $entryOptions = $entry->getOptions()['options'] ?? null;
-
-                return !\is_array($entryOptions) || 'publish' !== ($entryOptions['action'] ?? null);
-            })),
+            \array_is_list($entries) ? \array_values($permittedEntries) : $permittedEntries,
         );
     }
 

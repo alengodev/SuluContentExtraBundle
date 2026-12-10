@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.2
+
+### Changed
+
+- Article and Snippet Additional Data tab without the "live" permission: the filtered save dropdown
+  keeps the keys Sulu 3.1 gives its entries since d5df2d0 (`save_draft`, `request_for_publish`, …),
+  like the core tabs. A list of entries stays a list, so Sulu 3.0.x and older 3.1 builds still get an
+  array, not an object. Tests cover the new "bypass review and publish" entry, which was already dropped.
+
 ## 1.7.0 (unreleased)
 
 ### Added
