@@ -80,7 +80,6 @@ class AlengoContentExtraExtension extends Extension implements PrependExtensionI
                             'is_bundle' => false,
                             'dir' => __DIR__ . '/../Entity',
                             'prefix' => 'Alengo\\SuluContentExtraBundle\\Entity',
-                            'alias' => 'AlengoContentExtra',
                         ],
                     ],
                 ],

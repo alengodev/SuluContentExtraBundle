@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The prepended Doctrine mapping of the bundle's entities has no `alias` any more: DoctrineBundle 3.4 deprecates
+  it, and the short alias syntax (`AlengoContentExtra:…`) is gone since Doctrine ORM 3. The Gedmo tree mapping of the
+  test application has none either.
+
 ## 1.7.2
 
 ### Changed

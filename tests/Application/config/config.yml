@@ -8,7 +8,6 @@ doctrine:
                 type: xml
                 prefix: Gedmo\Tree\Entity
                 dir: "%gedmo_directory%/Tree/Entity"
-                alias: GedmoTree
                 is_bundle: false
 
 sulu_admin:
